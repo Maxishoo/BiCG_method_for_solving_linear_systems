@@ -1,0 +1,8 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "machine": "arm64",
+  "time_measurement": "One solve, including A.T and true residual checks; excludes matrix construction and plots."
+}

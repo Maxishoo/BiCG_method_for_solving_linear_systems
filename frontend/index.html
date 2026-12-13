@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiCG — Калькулятор СЛАУ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23057869'/%3E%3Cpath d='M11 7H7v18h4m10 0h4V7h-4M12 12h3m2 8h3' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 32 32"><path d="M10 5H5v22h5M22 5h5v22h-5" stroke-width="2.4"/><path d="M11 11h3m4 10h3" stroke-width="3"/><path d="M18 11h3m-10 10h3" stroke-width="3" opacity=".45"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path d="M9 22v-4c0-1 .2-1.6.7-2C6 15.6 3.9 14.3 3.9 10.4a5 5 0 0 1 1.4-3.5c-.5-1.3-.4-2.6.1-3.9 1.5 0 3 .7 4 1.5a11 11 0 0 1 5.2 0c1-.8 2.5-1.5 4-1.5.5 1.3.6 2.6.1 3.9a5 5 0 0 1 1.4 3.5c0 3.9-2.1 5.2-5.8 5.6.5.4.7 1 .7 2v4M9 19c-6 2-4-3-7-3"/></symbol>
+    <symbol id="calc" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8v3H8zM8 13h.2M12 13h.2M16 13h.2M8 17h.2M12 17h.2M16 17h.2"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+    <symbol id="gridIcon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="matrix" viewBox="0 0 24 24"><path d="M7 3H3v18h4m10-18h4v18h-4M8 8h1m6 0h1m-8 8h1m6 0h1"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap row">
+      <a class="brand" href="./"><svg><use href="#logo"/></svg>BiCG</a>
+      <nav>
+        <a href="#calculator" class="selected"><svg><use href="#calc"/></svg>Калькулятор</a>
+        <a href="#examples"><svg><use href="#gridIcon"/></svg>Примеры</a>
+        <button id="help"><svg><use href="#book"/></svg>Как работает метод</button>
+      </nav>
+      <a class="repo" href="https://github.com/Maxishoo/BiCG_method_for_solving_linear_systems" target="_blank" rel="noopener" aria-label="Открыть GitHub"><svg><use href="#github"/></svg><span>GitHub</span> ↗</a>
+    </div>
+  </header>
+
+  <main class="wrap" id="calculator">
+    <div class="intro">
+      <h1>Решение системы <em>Ax = b</em></h1>
+      <p>Калькулятор линейных уравнений методом бисопряжённых градиентов</p>
+    </div>
+    <div class="workspace">
+      <form class="card" id="system">
+        <div class="row heading">
+          <h2><svg><use href="#matrix"/></svg>Исходные данные</h2>
+          <button type="button" class="muted" id="resetForm"><svg><use href="#refresh"/></svg>Сбросить</button>
+        </div>
+        <div class="segments" id="modes">
+          <button type="button" data-mode="cells" aria-pressed="true">Матрица</button>
+          <button type="button" data-mode="text">Текст и CSV</button>
+          <button type="button" data-mode="grid">Генератор</button>
+        </div>
+
+        <div id="cells">
+          <div class="row size">
+            <label for="n">Размер системы</label>
+            <div class="counter">
+              <button type="button" id="minus" aria-label="Уменьшить размер">−</button>
+              <output id="n"></output>
+              <button type="button" id="plus" aria-label="Увеличить размер">+</button>
+            </div>
+          </div>
+          <div class="equation" id="equation">
+            <div class="block"><em>A</em><div class="brackets" id="A"></div></div>
+            <span>·</span>
+            <div class="block"><em>x</em><div class="brackets" id="vars"></div></div>
+            <span>=</span>
+            <div class="block"><em>b</em><div class="brackets" id="b"></div></div>
+          </div>
+        </div>
+        <div id="text" hidden>
+          <div class="row filebar">
+            <select id="format" aria-label="Формат данных">
+              <option value="text">Строки A и b</option>
+              <option value="sparse">Координаты i, j, aᵢⱼ</option>
+            </select>
+            <button type="button" id="upload">Выбрать файл</button>
+            <input id="file" type="file" accept=".txt,.csv" hidden>
+          </div>
+          <textarea id="raw" aria-label="Данные системы" spellcheck="false"></textarea>
+          <p id="formatHelp"></p>
+        </div>
+        <div id="grid" hidden>
+          <div class="row size"><label for="side">Узлов по стороне</label><input id="side" type="number" min="2" max="200" value="80"></div>
+          <div class="pair">
+            <label>Перенос vₓ<input id="vx" type="number" min="0" max="1000" step="any" value="2"></label>
+            <label>Перенос vᵧ<input id="vy" type="number" min="0" max="1000" step="any" value="1"></label>
+          </div>
+          <div class="preview"><b id="gridStats"></b><p>Пятиточечная схема на единичном квадрате. Задаём точный вектор x* и вычисляем b = Ax* для проверки ответа.</p></div>
+        </div>
+        <div class="settings">
+          <div class="pair">
+            <label>Точность <span>rtol</span>
+              <select id="tol">
+                <option value="1e-4">10⁻⁴</option>
+                <option value="1e-6">10⁻⁶</option>
+                <option value="1e-8" selected>10⁻⁸</option>
+                <option value="1e-10">10⁻¹⁰</option>
+                <option value="1e-12">10⁻¹²</option>
+              </select>
+            </label>
+            <label>Максимум итераций<input type="number" id="limit" min="1" max="5000" value="5000" required></label>
+          </div>
+          <p class="warning" id="message" role="alert" hidden></p>
+          <button class="primary" type="submit" id="solve">Решить систему <svg><use href="#arrow"/></svg></button>
+        </div>
+      </form>
+
+      <section class="card" id="result">
+        <div class="row heading">
+          <h2><svg><use href="#pulse"/></svg>Результат</h2>
+          <span id="status" role="status">Вычисление…</span>
+        </div>
+        <div id="waiting" hidden></div>
+        <div id="answer" hidden>
+          <div class="box">
+            <div class="row">
+              <b id="vectorTitle">Вектор решения</b>
+              <div class="actions">
+                <button id="copy" title="Скопировать вектор" aria-label="Скопировать вектор"><svg><use href="#copyIcon"/></svg></button>
+                <button id="export" title="Скачать значения и проверку в CSV"><svg><use href="#download"/></svg>CSV</button>
+              </div>
+            </div>
+            <div id="vector"></div>
+          </div>
+          <p id="reason" class="warning" hidden></p>
+          <div class="metrics">
+            <div><p>Итерации</p><strong id="steps"></strong></div>
+            <div><p>Норма невязки</p><strong id="absolute"></strong></div>
+            <div><p>Отн. невязка</p><strong id="relative"></strong></div>
+          </div>
+          <div id="gridError" hidden></div>
+          <div class="tabs">
+            <button data-tab="curve" aria-pressed="true">Сходимость</button>
+            <button data-tab="checkRows">Проверка Ax = b</button>
+            <button data-tab="history">Итерации</button>
+          </div>
+          <div id="curve">
+            <div class="row chartTitle"><span><i></i>Норма невязки ‖b − Ax‖₂</span><label><input type="checkbox" id="log">Лог. шкала</label></div>
+            <div id="plot"><svg id="graph" role="img" aria-label="Норма невязки по итерациям"></svg><output id="tip" hidden></output></div>
+            <div class="axis">Номер итерации</div>
+          </div>
+          <div id="table" hidden>
+            <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+            <div class="row pagination"><button id="back">← Назад</button><span id="pages"></span><button id="more">Далее →</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section id="examples">
+      <div class="row heading"><h2>Примеры систем</h2><span>Выберите пример для расчёта</span></div>
+      <div id="presets"></div>
+    </section>
+  </main>
+
+  <dialog id="guide">
+    <div class="row"><h2>Как работает BiCG</h2><button id="closeGuide" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+    <h3>1. Задаём систему</h3>
+    <p>Каждая строка матрицы A задаёт одно уравнение. Справа введите соответствующее значение b. Например, строка 4, 1 и число 6 справа означают 4x₁ + x₂ = 6. Метод ищет значения всех неизвестных одновременно.</p>
+    <h3>2. Вычисляем невязку</h3>
+    <p>Начнём с нулевого вектора x. Подставим его в уравнения и вычислим r = b − Ax. Чем меньше длина вектора r, тем точнее выполняется система.</p>
+    <h3>3. Исправляем приближение</h3>
+    <p>Для несимметричной матрицы построим две последовательности направлений с помощью A и Aᵀ. На каждом шаге выберем коэффициент α и обновим x. Коэффициент β определит вклад прошлого направления в следующее.</p>
+    <div class="math">xₖ₊₁ = xₖ + αₖ pₖ<br>pₖ₊₁ = rₖ₊₁ + βₖ pₖ</div>
+    <h3>4. Проверяем ответ</h3>
+    <p>На каждом шаге заново считаем ‖b − Ax‖₂. Останавливаемся при ‖b − Ax‖₂ ≤ rtol · ‖b‖₂. Для b = 0 сразу подходит x = 0. На графике возможны всплески. При срыве метода или исчерпании лимита показано последнее приближение.</p>
+    <p>Вкладка «Проверка» сравнивает каждую строку Ax с b. Только в генераторе заранее известно точное x*, поэтому там дополнительно вычисляется относительная ошибка решения.</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
