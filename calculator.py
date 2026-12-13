@@ -1,4 +1,4 @@
-"""Локальный калькулятор. Численный метод импортируем из учебного main.py."""
+"""Локальный калькулятор. Метод BiCG импортируем из main.py."""
 
 import argparse
 import json
@@ -9,7 +9,8 @@ from urllib.parse import urlsplit
 import numpy as np
 from scipy.sparse import csr_matrix
 
-from main import bicg, build_system
+from experiments import build_system
+from main import bicg
 
 
 WEB = Path(__file__).parent / "frontend"

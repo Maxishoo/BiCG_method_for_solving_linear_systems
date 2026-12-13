@@ -7,7 +7,8 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import bicg as scipy_bicg, spsolve
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from main import bicg, build_system
+from experiments import build_system
+from main import bicg
 
 
 class BiCGTests(unittest.TestCase):
